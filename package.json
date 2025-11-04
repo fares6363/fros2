@@ -1,0 +1,16 @@
+{
+  "name": "fros-project",
+  "version": "1.0.0",
+  "description": "FROS - FARES RULE OUT SCALE Server",
+  "main": "server.js",
+  "type": "module", 
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "node-fetch": "^3.3.2",
+    "path": "^0.12.7"
+  }
+}

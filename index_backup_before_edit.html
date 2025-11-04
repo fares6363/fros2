@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FROS — مساعد التحليل التمريضي</title>
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --bg:#0e0e0f; --panel:#141416; --border:#232326; --text:#eaeef2; --muted:#9aa0a6;
+      --btn:#1a1b1f; --btn-hover:#22242a; --accent:#4da3ff; --card:#0f1013;
+      --badge-high:#3b1111; --badge-med:#3a2a10; --badge-low:#102334;
+      --badge-high-b:#6b2020; --badge-med-b:#6e4b1a; --badge-low-b:#1f4d7a;
+    }
+    body[data-theme="ocean"]{ --bg:#0a1118; --panel:#0e1620; --border:#14202b; --text:#e5f1ff; --muted:#9bb4c9; --btn:#0f2233; --btn-hover:#133047; --accent:#43b0ff; --card:#0c131b; }
+    body[data-theme="emerald"]{ --bg:#07130f; --panel:#0b1915; --border:#0f241e; --text:#e6fff6; --muted:#9dd7c6; --btn:#0d2b22; --btn-hover:#10372b; --accent:#42e3a8; --card:#0a1713; }
+    body[data-theme="plum"]{ --bg:#110914; --panel:#1a0f20; --border:#291a33; --text:#ffeefe; --muted:#caaed0; --btn:#2a1834; --btn-hover:#3a2247; --accent:#c77dff; --card:#170a1f; }
+    body[data-theme="solar"]{ --bg:#0b0d12; --panel:#12141c; --border:#1e2230; --text:#fff7e6; --muted:#d4c9b2; --btn:#1c1f2b; --btn-hover:#23283a; --accent:#f7b955; --card:#111420; }
+
+    body{font-family:system-ui,Arial,sans-serif;margin:0;background:var(--bg);color:var(--text)}
+    header{padding:16px 20px;background:var(--panel);border-bottom:1px solid var(--border)}
+    h1{margin:0 0 6px}
+    header p{margin:0;color:var(--muted)}
+    .theme-switcher{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+    .theme-switcher button{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--btn);color:var(--text);cursor:pointer;font-size:12px}
+    .theme-switcher button:hover{background:var(--btn-hover)}
+
+    main{max-width:1200px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+    button{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--btn);color:var(--text);cursor:pointer}
+    button:hover{background:var(--btn-hover)}
+    textarea{width:100%;min-height:140px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+
+    .cards{display:grid;gap:12px}
+    .card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--card)}
+    .card h3{margin:0 0 8px}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border);margin:0 6px 6px 0;text-transform:capitalize;background:#15161a}
+    .badge.high{background:var(--badge-high);border-color:var(--badge-high-b)}
+    .badge.medium{background:var(--badge-med);border-color:var(--badge-med-b)}
+    .badge.low{background:var(--badge-low);border-color:var(--badge-low-b)}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#122018;border:1px solid #1f3b2e;margin:4px 6px 0 0;font-size:12px}
+
+    .vitals-grid{display:grid;gap:8px;align-items:end;grid-template-columns:repeat(6,minmax(90px,1fr))}
+    .vital{display:flex;flex-direction:column;gap:6px}
+    .vital label{font-size:12px;color:var(--muted)}
+    .vital input,.vital select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-align:center}
+
+    .attach{margin-top:10px;border:1px dashed var(--border);border-radius:10px;padding:10px;background:var(--card)}
+    #attList{display:flex;flex-wrap:wrap;gap:8px}
+    .attChip{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border);background:#15161a;border-radius:999px;font-size:12px}
+    .attChip img{width:28px;height:28px;object-fit:cover;border-radius:6px}
+    /* تمت إزالة input[type="file"]{display:none} من هنا، وتم تطبيقها في inline style لـ input */
+    .nx{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:12px}
+    .nx .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .nx .tag{padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:12px;background:#15161a}
+    .nx ul{margin:6px 0 0 0;padding-inline-start:18px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FROS</h1>
+    <p>أداة تعليمية — ليست نصيحة طبية</p>
+    <div class="theme-switcher">
+      <span style="font-size:12px;color:var(--muted)">الثيم:</span>
+      <button data-theme="default">Default</button>
+      <button data-theme="ocean">Ocean</button>
+      <button data-theme="emerald">Emerald</button>
+      <button data-theme="plum">Plum</button>
+      <button data-theme="solar">Solar</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>النص الحر</h2>
+      <textarea id="freeText" placeholder="مثال: رجل 39 سنة بشكوى ألم ضاغط بالصدر يمتد لليد اليسرى..."></textarea>
+
+      <div class="attach">
+        <strong>المرفقات (اختياري):</strong>
+
+        <div class="row">
+          <button id="pickBtn"  type="button">📎 اختيار صور/ملفات</button>
+          <button id="camBtn"   type="button">📷 فتح الكاميرا</button>
+          <button id="clearAtt" type="button" style="background:#2b1b1b;border:1px solid #3a2424">
+            🗑️ مسح المرفقات
+          </button>
+        </div>
+
+        <input id="filePicker"  type="file" multiple
+               accept="image/*,application/pdf" style="position:absolute;left:-9999px;opacity:0" />
+        <input id="cameraInput" type="file"
+               accept="image/*;capture=camera" capture="environment"
+               style="position:absolute;left:-9999px;opacity:0" />
+
+        <div id="attList"></div>
+        <small style="color:var(--muted)">يدعم صور (JPG/PNG) و PDF خفيفة — حتى 5 مرفقات.</small>
+      </div>
+      <h3 style="margin-top:10px">العلامات الحيوية</h3>
+      <div class="vitals-grid">
+        <div class="vital"><label>SBP</label><input id="sbp" type="number" placeholder="120"></div>
+        <div class="vital"><label>DBP</label><input id="dbp" type="number" placeholder="80"></div>
+        <div class="vital"><label>HR</label><input id="hr"  type="number" placeholder="نبض/د"></div>
+        <div class="vital"><label>RR</label><input id="rr"  type="number" placeholder="ن/د"></div>
+        <div class="vital"><label>°C</label><input id="temp" type="number" step="0.1" placeholder="37.0"></div>
+        <div class="vital"><label>GLU</label><input id="glu" type="number" placeholder="100"></div>
+        <div class="vital"><label>الألم 1–10</label><input id="pain" type="number" placeholder="3"></div>
+      </div>
+
+      <h3 style="margin-top:10px">BMI (اختياري)</h3>
+      <div class="vitals-grid" style="grid-template-columns:repeat(4,minmax(110px,1fr))">
+        <div class="vital"><label>الوزن (كغ)</label><input id="w" type="number" step="0.1" placeholder="70"></div>
+        <div class="vital"><label>الطول</label><input id="h" type="number" step="0.01" placeholder="170 أو 1.70"></div>
+        <div class="vital"><label>الوحدة</label>
+          <select id="hu"><option value="m">متر</option><option value="cm">سم</option></select>
+        </div>
+        <div class="vital"><label>&nbsp;</label><button id="calcBMI">احسب BMI</button></div>
+      </div>
+
+      <div class="row">
+        <button id="analyze">حلّل</button>
+        <button id="clear" style="background:#232326;border:1px solid var(--border)">🧹 مسح</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>النتيجة</h2>
+      <div id="cards" class="cards"></div>
+
+      <h3 style="margin-top:12px">خطة التمريض (Nursing DX)</h3>
+      <div id="nursingPanel" class="cards"></div>
+    </section>
+  </main>
+
+  <script>
+    // ====== عناصر أساسية
+    const el = (id)=>document.getElementById(id);
+    const cards = el('cards');
+    const nursingPanel = el('nursingPanel');
+    const freeText = el('freeText');
+
+    // ====== الثيمات
+    (function(){
+      const root=document.body;
+      const saved=localStorage.getItem('fros_theme')||'default';
+      root.setAttribute('data-theme', saved);
+      document.querySelectorAll('.theme-switcher button').forEach(b=>{
+        b.onclick=()=>{ const t=b.dataset.theme||'default'; root.setAttribute('data-theme',t); localStorage.setItem('fros_theme',t); };
+      });
+    })();
+
+    // ====== المرفقات (ملفات/كاميرا) → Base64
+    const filePicker  = el('filePicker');
+    const cameraInput = el('cameraInput');
+    const attList = el('attList');
+    const clearAttBtn = el('clearAtt');
+
+    // الإضافة الجديدة: ربط الأزرار المخفية بـ inputs
+    el('pickBtn').onclick = () => filePicker.click();
+    el('camBtn').onclick = () => cameraInput.click();
+
+    let attachments = []; // {name,mime,data,previewUrl?}
+
+    filePicker.onchange = (e)=> handleFiles(e.target.files);
+    cameraInput.onchange = (e)=> handleFiles(e.target.files);
+    clearAttBtn.onclick = ()=>{ attachments=[]; renderAttachments(); };
+
+    function handleFiles(fileList){
+      const files = Array.from(fileList||[]);
+      const MAX=5;
+      for(const f of files){
+        if(attachments.length>=MAX) break;
+        const ok = /^image\//.test(f.type) || f.type==='application/pdf';
+        if(!ok) continue;
+        if(f.size>5*1024*1024){ alert(`الملف ${f.name} أكبر من 5MB`); continue; }
+        readAsBase64(f).then(({data,previewUrl})=>{
+          attachments.push({name:f.name,mime:f.type,data,previewUrl});
+          renderAttachments();
+        });
+      }
+      filePicker.value="";
+      cameraInput.value="";
+    }
+    function readAsBase64(file){
+      return new Promise(res=>{
+        const r=new FileReader();
+        r.onload=()=>{ const result=String(r.result); res({ data: result.split(',')[1], previewUrl: file.type.startsWith('image/')?result:null }); };
+        r.readAsDataURL(file);
+      });
+    }
+    function renderAttachments(){
+      if(!attachments.length){ attList.innerHTML='<div class="hint" style="color:var(--muted)">لا توجد مرفقات.</div>'; return; }
+      attList.innerHTML = attachments.map((a,i)=>`
+        <div class="attChip">
+          ${a.previewUrl?`<img src="${a.previewUrl}">`:`📄`}
+          <span>${a.name||a.mime}</span>
+          <span style="cursor:pointer;opacity:.8" onclick="attachments.splice(${i},1);renderAttachments()">✖</span>
+        </div>
+      `).join('');
+    }
+    renderAttachments();
+
+    // ====== Vitals / BMI helpers
+    const sbp=el('sbp'), dbp=el('dbp'), hr=el('hr'), rr=el('rr'), temp=el('temp'), glu=el('glu'), pain=el('pain');
+    const w=el('w'), h=el('h'), hu=el('hu');
+
+    el('calcBMI').onclick = ()=>{
+      const weight=parseFloat(w.value); let height=parseFloat(h.value);
+      if(!weight || !height) return alert('أدخل الوزن والطول.');
+      if(hu.value==='cm' && height>3) height/=100;
+      if(hu.value==='m'  && height>3) height/=100;
+      const bmi = weight/(height*height);
+      addCard('BMI', `<div class="badge">${bmi.toFixed(1)}</div>`);
+    };
+
+    function computeBMIPayload(){
+      const weight=parseFloat(w.value); let height=parseFloat(h.value);
+      if(!weight || !height) return null;
+      if(hu.value==='cm' && height>3) height/=100;
+      if(hu.value==='m'  && height>3) height/=100;
+      const v = weight/(height*height);
+      let category='Normal';
+      if(v<18.5) category='Underweight'; else if(v<25) category='Normal'; else if(v<30) category='Overweight'; else category='Obesity';
+      return { value:+v.toFixed(1), category };
+    }
+    function collectVitalsForPayload(){
+      return {
+        sbp: sbp.value||null, dbp: dbp.value||null, hr: hr.value||null, rr: rr.value||null,
+        temp: temp.value||null, glu: glu.value||null, pain: pain.value||null
+      };
+    }
+
+    // ====== زر التحليل
+    el('clear').onclick = ()=>{ cards.innerHTML=''; nursingPanel.innerHTML=''; freeText.value=''; };
+    el('analyze').onclick = async ()=>{
+      try{
+        const text = (freeText.value||'').trim();
+        if(!text) return alert('اكتب الحالة أولًا.');
+
+        const payload = {
+          text,
+          bmi: computeBMIPayload(),
+          vitals: collectVitalsForPayload(),
+          attachments: attachments.map(a=>({mime:a.mime, data:a.data}))
+        };
+
+        const btn = el('analyze');
+        btn.disabled=true; btn.textContent='جار التحليل...';
+
+        const r = await fetch('/api/analyze', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        if(!r.ok){
+          const err = await r.json().catch(()=>({}));
+          throw new Error(err.detail||err.error||('HTTP '+r.status));
+        }
+        const {ok,data} = await r.json();
+        if(!ok) throw new Error('Unexpected response');
+
+        renderAll(data);
+      }catch(e){
+        console.error(e);
+        alert('تعذّر التحليل: '+ e.message);
+      }finally{
+        const btn = el('analyze');
+        btn.disabled=false; btn.textContent='حلّل';
+      }
+    };
+
+    // ====== عرض النتائج
+    function addCard(title, html){
+      const d=document.createElement('div');
+      d.className='card';
+      d.innerHTML=`<h3>${title}</h3><div>${html||'-'}</div>`;
+      cards.appendChild(d);
+    }
+    function addListCard(title, arr){
+      const html = Array.isArray(arr)&&arr.length ? `<ul>${arr.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '-';
+      addCard(title, html);
+    }
+    function escapeHtml(s){ return (s||'').toString().replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+    function renderAll(j){
+      cards.innerHTML=''; nursingPanel.innerHTML='';
+
+      // شارة vitals/BMI
+      const vitPills=[];
+      if(sbp.value||dbp.value) vitPills.push(`<span class="pill">BP ${sbp.value||'?'} / ${dbp.value||'?'}</span>`);
+      if(hr.value) vitPills.push(`<span class="pill">HR ${hr.value}</span>`);
+      if(rr.value) vitPills.push(`<span class="pill">RR ${rr.value}</span>`);
+      if(temp.value) vitPills.push(`<span class="pill">T ${temp.value}°C</span>`);
+      if(glu.value) vitPills.push(`<span class="pill">GLU ${glu.value}</span>`);
+      if(pain.value) vitPills.push(`<span class="pill">Pain ${pain.value}/10</span>`);
+      const bmi = computeBMIPayload();
+      if(bmi) vitPills.push(`<span class="pill">BMI ${bmi.value} (${bmi.category})</span>`);
+      if(vitPills.length) addCard('العلامات الحيوية / BMI', vitPills.join(' '));
+
+      addCard('التشخيص الأرجح', `<strong>${escapeHtml(j?.most_probable?.name||'-')}</strong><br><small>${escapeHtml(j?.most_probable?.why||'')}</small>`);
+
+      const diffs=(j?.differentials||[]).map(d=>`<div class="badge ${escapeHtml(d.likelihood||'')}">${escapeHtml(d.likelihood||'')}</div> <strong>${escapeHtml(d.name||'')}</strong> — ${escapeHtml(d.why||'')}`).join('<br>');
+      addCard('الاحتمالات', diffs||'-');
+
+      const ro=(j?.rule_out_path||[]).map(s=>`<strong>${escapeHtml(s.hypothesis||'')}</strong><br><em>لصالح:</em> ${(s.evidence_for||[]).map(escapeHtml).join(', ')}<br><em>ضد:</em> ${(s.evidence_against||[]).map(escapeHtml).join(', ')}<br><em>القرار:</em> ${escapeHtml(s.decision||'')}`).join('<hr>');
+      addCard('منطق الاستبعاد', ro||'-');
+
+      const ints=(j?.nursing_interventions||[]).map(a=>`<div class="badge">${escapeHtml(a.priority||'')}</div> <strong>${escapeHtml(a.action||'')}</strong> — ${escapeHtml(a.rationale||'')}`).join('<br>');
+      addCard('التدخلات التمريضية', ints||'-');
+
+      if (Array.isArray(j?.labs_suggested) && j.labs_suggested.length){
+        addCard('فحوصات مقترحة', j.labs_suggested.map(x=>`• <strong>${escapeHtml(x.name)}</strong> — ${escapeHtml(x.why||'')}`).join('<br>'));
+      }
+
+      addListCard('أعلام الخطر', j?.safety_flags);
+      addListCard('بيانات ناقصة', j?.missing_critical_data);
+      addListCard('تثقيف المريض', j?.patient_education);
+      addListCard('تقييمات متابعة', j?.follow_up_assessments);
+      if(j?.disclaimer) addCard('تنبيه', escapeHtml(j.disclaimer));
+
+      renderNursingPlan(j);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // ====== الدوال المُستبدلة والمُضافة (لخطة التمريض)
+
+    // حول أي شيء → مصفوفة مرتّبة
+    function asArray(x){
+      if (!x) return [];
+      if (Array.isArray(x)) return x.filter(Boolean);
+      if (typeof x === 'string')
+        return x.split(/\n|•|-/).map(s=>s.trim()).filter(Boolean);
+      return [];
+    }
+
+    // استدعِ هذه النسخة داخل renderNursingPlan بدل التحويلات اليدوية:
+    function renderNursingPlan(j){
+      const host = document.getElementById('nursingPanel');
+      if (!host) return;
+      host.innerHTML = '';
+
+      let plans = [];
+      if (j?.nursing_plan?.primary || j?.nursing_plan?.secondary){
+        const { primary=null, secondary=null } = j.nursing_plan;
+        if (primary)   plans.push({...primary, level:'Primary'});
+        if (secondary) plans.push({...secondary, level:'Secondary'});
+      } else if (Array.isArray(j?.nursing_dx)) {
+        plans = j.nursing_dx.map((dx,i)=>({...dx, level:i===0?'Primary':'Secondary'}));
+      } else if (Array.isArray(j?.nursing_diagnoses)) {
+        plans = j.nursing_diagnoses.map((dx,i)=>({
+          title: dx.label || dx.title || 'Nursing diagnosis',
+          related_to: asArray(dx.related_to),
+          aeb_list: asArray(dx.as_evidenced_by),
+          goals: asArray(dx.noc_outcomes).map(o=>{
+            if (typeof o === 'string') return o;
+            return `${o?.code||''} ${o?.target||''} ${o?.measure||''}`.trim();
+          }).filter(Boolean),
+          interventions: asArray(dx.nic_interventions).map(o=>{
+            if (typeof o === 'string') return o;
+            return `${o?.action||''}${o?.rationale?` — ${o.rationale}`:''}`.trim();
+          }).filter(Boolean),
+          evaluation: asArray(dx.evaluation_criteria),
+          notes: asArray(dx.notes),
+          level: dx.priority==='secondary' ? 'Secondary' : 'Primary'
+        }));
+      }
+
+      if (!plans.length) return;
+
+      plans.forEach(dx=>{
+        const card = document.createElement('div');
+        card.className = 'nx';
+
+        const title = escapeHtml(dx.title || dx.name || 'Nursing diagnosis');
+        const level = escapeHtml(dx.level || dx.priority || '');
+        const related = asArray(dx.related_to).join(', ');
+        const aeb = asArray(dx.aeb_list || dx.aeb).join(', ');
+        const goals = asArray(dx.goals || dx.noc || dx.outcomes);
+        const inter = asArray(dx.interventions || dx.nic);
+        const evals = asArray(dx.evaluation || dx.evaluations || dx.criteria);
+        const notes = asArray(dx.notes);
+
+        const txtPlan = composePlanText({title,level,related,aeb,goals,inter,evals,notes});
+
+        card.innerHTML = `
+          <div class="head">
+            <div>
+              <div style="font-weight:700">${title} <span class="tag">${level}</span></div>
+              ${related?`<div class="pill" style="display:inline-block;margin-top:6px">Related: ${escapeHtml(related)}</div>`:''}
+              ${aeb?`<div class="pill" style="display:inline-block;margin-top:6px">AEB: ${escapeHtml(aeb)}</div>`:''}
+            </div>
+            <button class="copy">📋 نسخ الخطة</button>
+          </div>
+          ${goals.length?`<div><strong>NOC:</strong><ul>${goals.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}
+          ${inter.length?`<div><strong>NIC:</strong><ul>${inter.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}
+          ${evals.length?`<div><strong>Evaluation:</strong><ul>${evals.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}
+          ${notes.length?`<div><strong>ملاحظات:</strong><ul>${notes.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}
+        `;
+        card.querySelector('.copy').onclick = async ()=>{
+          try{
+            await navigator.clipboard.writeText(txtPlan);
+            alert('تم النسخ ✅');
+          }catch{
+            const blob=new Blob([txtPlan],{type:'text/plain;charset=utf-8'});
+            const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+            a.download='NursingPlan.txt'; a.click(); URL.revokeObjectURL(a.href);
+          }
+        };
+        host.appendChild(card);
+      });
+    }
+
+    // استبدل composePlanText بهذه النسخة (تتعامل مع النص/المصفوفة بأمان):
+    function composePlanText({title,level,related,aeb,goals,inter,evals,notes}){
+      const L=[];
+
+      L.push(`${title} (${level||''})`);
+      if (related) L.push(`Related to: ${related}`);
+      if (aeb) L.push(`AEB: ${aeb}`);
+      const G = asArray(goals), I = asArray(inter), E = asArray(evals), N = asArray(notes);
+      if (G.length){ L.push('\nNOC:'); G.forEach(g=>L.push(`- ${g}`)); }
+      if (I.length){ L.push('\nNIC:'); I.forEach(i=>L.push(`- ${i}`)); }
+      if (E.length){ L.push('\nEvaluation:'); E.forEach(e=>L.push(`- ${e}`)); }
+      if (N.length){ L.push('\nNotes:'); N.forEach(n=>L.push(`- ${n}`)); }
+      return L.join('\n');
+    }
+  </script>
+</body>
+</html>

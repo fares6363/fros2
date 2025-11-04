@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FROS — التحليل الموجّه</title>
+  <style>
+    /*
+     * ======== الأنماط الأساسية (من index.html لضمان التناسق) ========
+     */
+    *{box-sizing:border-box}
+    :root{
+      --bg:#0e0e0f; --panel:#141416; --border:#232326; --text:#eaeef2; --muted:#9aa0a6;
+      --btn:#1a1b1f; --btn-hover:#22242a; --accent:#4da3ff; --card:#0f1013;
+      --badge-high:#3b1111; --badge-med:#3a2a10; --badge-low:#102334;
+      --badge-high-b:#6b2020; --badge-med-b:#6e4b1a; --badge-low-b:#1f4d7a;
+    }
+    body[data-theme="ocean"]{ --bg:#0a1118; --panel:#0e1620; --border:#14202b; --text:#e5f1ff; --muted:#9bb4c9; --btn:#0f2233; --btn-hover:#133047; --accent:#43b0ff; --card:#0c131b; }
+    body[data-theme="emerald"]{ --bg:#07130f; --panel:#0b1915; --border:#0f241e; --text:#e6fff6; --muted:#9dd7c6; --btn:#0d2b22; --btn-hover:#10372b; --accent:#42e3a8; --card:#0a1713; }
+    body[data-theme="plum"]{ --bg:#110914; --panel:#1a0f20; --border:#291a33; --text:#ffeefe; --muted:#caaed0; --btn:#2a1834; --btn-hover:#3a2247; --accent:#c77dff; --card:#170a1f; }
+    body[data-theme="solar"]{ --bg:#0b0d12; --panel:#12141c; --border:#1e2230; --text:#fff7e6; --muted:#d4c9b2; --btn:#1c1f2b; --btn-hover:#23283a; --accent:#f7b955; --card:#111420; }
+
+    body{font-family:system-ui,Arial,sans-serif;margin:0;background:var(--bg);color:var(--text)}
+    .app-header{padding:16px 20px;background:var(--panel);border-bottom:1px solid var(--border)}
+    h1{margin:0 0 6px}
+    .app-header p{margin:0;color:var(--muted)}
+    main{max-width:1200px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+    button{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--btn);color:var(--text);cursor:pointer}
+    button:hover{background:var(--btn-hover)}
+    textarea{width:100%;min-height:100px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:12px}
+
+    /* أنماط خاصة بالأسئلة */
+    .q-group { margin-bottom: 16px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+    .q-group h3 { margin-top: 0; color: var(--accent); }
+    .q-item { margin-bottom: 12px; }
+    .q-item label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 14px; }
+    .q-item input[type="text"], .q-item input[type="number"], .q-item select, .q-item textarea {
+        width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); 
+    }
+
+    /* أنماط النتائج */
+    .cards{display:grid;gap:12px}
+    .card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--card)}
+    .card h3{margin:0 0 8px}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border);margin:0 6px 6px 0;text-transform:capitalize;background:#15161a}
+    .badge.high{background:var(--badge-high);border-color:var(--badge-high-b)}
+    .badge.medium{background:var(--badge-med);border-color:var(--badge-med-b)}
+    .badge.low{background:var(--badge-low);border-color:var(--badge-low-b)}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#122018;border:1px solid #1f3b2e;margin:4px 6px 0 0;font-size:12px}
+    .nx{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:12px}
+    .nx .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .nx .tag{padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:12px;background:#15161a}
+    .nx ul{margin:6px 0 0 0;padding-inline-start:18px}
+  </style>
+</head>
+<body>
+  <div class="app-header">
+    <h1>FROS — التحليل الموجّه</h1>
+    <p>أدخل البيانات المطلوبة لتوجيه عملية التحليل.</p>
+    <a href="index.html" style="color:var(--accent);text-decoration:none;font-weight:600">&larr; العودة للتحليل الحر</a>
+  </div>
+
+  <main>
+    <section class="panel">
+      <h2>إدخال الحالة عبر الأسئلة</h2>
+
+      <div class="q-group">
+        <h3>1. الشكوى الأساسية والتقييم الذاتي</h3>
+        <div class="q-item">
+            <label for="ccText">صف شكوى المريض الرئيسية والأعراض (مثل: موقع الألم، متى بدأ، ما الذي يزيده/يقلله):</label>
+            <textarea id="ccText" placeholder="مثال: ألم شديد في الصدر بدأ فجأة، يزداد مع المجهود."></textarea>
+        </div>
+        <div class="q-item">
+            <label for="painScale">مستوى الألم (1-10):</label>
+            <input type="number" id="painScale" placeholder="7" min="0" max="10">
+        </div>
+      </div>
+
+      <div class="q-group">
+        <h3>2. البيانات الوظيفية والنمطية</h3>
+        <div class="q-item">
+            <label for="activityTolerance">قدرة المريض على تحمل النشاط/التنقل:</label>
+            <select id="activityTolerance">
+                <option value="">اختر...</option>
+                <option value="good">جيدة (يمشي دون تعب)</option>
+                <option value="limited">محدودة (يتعب بعد المشي القصير)</option>
+                <option value="severe">شديدة (يتعب عند الجلوس/الكلام)</option>
+                <option value="bedridden">طريح الفراش</option>
+            </select>
+        </div>
+        <div class="q-item">
+            <label for="nutritionStatus">حالة التغذية/الشهية (هل هناك تغير في الوزن أو مشاكل في البلع؟):</label>
+            <textarea id="nutritionStatus" placeholder="هل هناك فقدان وزن؟ هل يتبع حمية؟"></textarea>
+        </div>
+        <div class="q-item">
+            <label for="elimination">نمط الإخراج (البول/البراز):</label>
+            <textarea id="elimination" placeholder="مثال: إمساك منذ 3 أيام، أو تكرار بالتبول..."></textarea>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="guidedAnalyze">حلّل بالبيانات الموجّهة</button>
+        <button id="guidedClear" style="background:#232326;border:1px solid var(--border)">🧹 مسح</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>النتيجة</h2>
+      <div id="cards" class="cards">
+        <p style="color:var(--muted)">سيتم عرض نتائج التحليل هنا بعد الضغط على "حلّل".</p>
+      </div>
+
+      <h3 style="margin-top:12px">خطة التمريض (Nursing DX)</h3>
+      <div id="nursingPanel" class="cards"></div>
+    </section>
+  </main>
+
+  <script>
+    // ====== دوال مساعدة عامة
+    const el = (id) => document.getElementById(id);
+    const cards = el('cards');
+    const nursingPanel = el('nursingPanel');
+
+    // ====== دالة التحليل في الصفحة الموجهة
+    el('guidedAnalyze').onclick = async () => {
+        const ccText = el('ccText').value.trim();
+        const pain = el('painScale').value;
+        const tolerance = el('activityTolerance').value;
+        const nutrition = el('nutritionStatus').value.trim();
+        const elimination = el('elimination').value.trim();
+
+        if (!ccText) {
+            return alert('الرجاء إدخال الشكوى الأساسية على الأقل.');
+        }
+
+        // دمج الإجابات في نص واحد لإرساله إلى الـ API
+        const dataForAnalysis = `
+            Chief Complaint: ${ccText}
+            Pain Level: ${pain ? pain + '/10' : 'Not specified'}
+            Activity Tolerance: ${tolerance || 'Not specified'}
+            Nutrition/Appetite: ${nutrition || 'Not specified'}
+            Elimination Pattern: ${elimination || 'Not specified'}
+        `.trim();
+
+        console.log("Data sent to analysis:", dataForAnalysis); // يمكنك استخدام هذا النص في الـ API الخاص بك
+
+        try {
+            const btn = el('guidedAnalyze');
+            btn.disabled = true; btn.textContent = 'جار التحليل...';
+
+            // محاكاة سريعة للنتائج (يجب استبدال هذا بالاستدعاء الفعلي لـ API)
+            const simulatedData = {
+                "most_probable": {"name": "نقص تحمل النشاط", "why": `بناءً على الشكوى ومستوى الألم ${pain}/10 وقدرة التحمل المذكورة.`},
+                "differentials": [],
+                "nursing_interventions": [{"priority": "high", "action": "مراقبة العلامات الحيوية قبل وبعد الأنشطة.", "rationale": "لتقييم استجابة القلب والرئتين للمجهود."}, {"priority": "medium", "action": "جدولة فترات راحة منتظمة للمريض.", "rationale": "لتقليل متطلبات الأكسجين أثناء النهار."}],
+                "safety_flags": ["يجب تقييم وظيفة القلب والرئتين بشكل كامل قبل البدء بأي برنامج تأهيل."],
+                "missing_critical_data": [],
+                "nursing_dx": [{title: "نقص تحمل النشاط", related_to: ["الضعف العام", "ألم الصدر"], goals: ["يتحمل النشاط دون ضيق تنفس أو ألم."], level: "Primary"}]
+            };
+
+            renderAll(simulatedData);
+
+        } catch (e) {
+            console.error(e);
+            alert('تعذّر التحليل: ' + e.message);
+        } finally {
+            el('guidedAnalyze').disabled = false;
+            el('guidedAnalyze').textContent = 'حلّل بالبيانات الموجّهة';
+        }
+    };
+
+    // ====== دالة المسح
+    el('guidedClear').onclick = () => {
+        el('ccText').value = '';
+        el('painScale').value = '';
+        el('activityTolerance').value = '';
+        el('nutritionStatus').value = '';
+        el('elimination').value = '';
+        cards.innerHTML = '<p style="color:var(--muted)">سيتم عرض نتائج التحليل هنا بعد الضغط على "حلّل".</p>';
+        nursingPanel.innerHTML = '';
+    };
+
+    // ====== دوال عرض النتائج (تم نسخها بالكامل من index.html)
+
+    function addCard(title, html){
+      const d=document.createElement('div'); d.className='card';
+      d.innerHTML=`<h3>${title}</h3><div>${html||'-'}</div>`;
+      cards.appendChild(d);
+    }
+    function addListCard(title, arr){
+      const html = Array.isArray(arr)&&arr.length ? `<ul>${arr.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '-';
+      addCard(title, html);
+    }
+    function escapeHtml(s){ return (s||'').toString().replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+    function asArray(x){
+      if (!x) return [];
+      if (Array.isArray(x)) return x.filter(Boolean);
+      if (typeof x === 'string')
+        return x.split(/\n|•|-/).map(s=>s.trim()).filter(Boolean);
+      return [];
+    }
+
+    function composePlanText({title,level,related,aeb,goals,inter,evals,notes}){
+      const L=[];
+      L.push(`${title} (${level||''})`);
+      if (related) L.push(`Related to: ${related}`);
+      if (aeb) L.push(`AEB: ${aeb}`);
+      const G = asArray(goals), I = asArray(inter), E = asArray(evals), N = asArray(notes);
+      if (G.length){ L.push('\nNOC:'); G.forEach(g=>L.push(`- ${g}`)); }
+      if (I.length){ L.push('\nNIC:'); I.forEach(i=>L.push(`- ${i}`)); }
+      if (E.length){ L.push('\nEvaluation:'); E.forEach(e=>L.push(`- ${e}`)); }
+      if (N.length){ L.push('\nNotes:'); N.forEach(n=>L.push(`- ${n}`)); }
+      return L.join('\n');
+    }
+
+    function renderNursingPlan(j){
+      const host = el('nursingPanel');
+      if (!host) return;
+      host.innerHTML = '';
+
+      let plans = [];
+      if (j?.nursing_plan?.primary || j?.nursing_plan?.secondary){
+        const { primary=null, secondary=null } = j.nursing_plan;
+        if (primary)   plans.push({...primary, level:'Primary'});
+        if (secondary) plans.push({...secondary, level:'Secondary'});
+      } else if (Array.isArray(j?.nursing_dx)) {
+        plans = j.nursing_dx.map((dx,i)=>({...dx, level:i===0?'Primary':'Secondary'}));
+      } else if (Array.isArray(j?.nursing_diagnoses)) {
+        plans = j.nursing_diagnoses.map((dx,i)=>({
+          title: dx.label || dx.title || 'Nursing diagnosis', related_to: asArray(dx.related_to), aeb_list: asArray(dx.as_evidenced_by),
+          goals: asArray(dx.noc_outcomes).map(o=>{ if (typeof o === 'string') return o; return `${o?.code||''} ${o?.target||''} ${o?.measure||''}`.trim(); }).filter(Boolean),
+          interventions: asArray(dx.nic_interventions).map(o=>{ if (typeof o === 'string') return o; return `${o?.action||''}${o?.rationale?` — ${o.rationale}`:''}`.trim(); }).filter(Boolean),
+          evaluation: asArray(dx.evaluation_criteria), notes: asArray(dx.notes), level: dx.priority==='secondary' ? 'Secondary' : 'Primary'
+        }));
+      }
+
+      if (!plans.length) return;
+
+      plans.forEach(dx=>{
+        const card = document.createElement('div'); card.className = 'nx';
+        const title = escapeHtml(dx.title || dx.name || 'Nursing diagnosis');
+        const level = escapeHtml(dx.level || dx.priority || '');
+        const related = asArray(dx.related_to).join(', ');
+        const aeb = asArray(dx.aeb_list || dx.aeb).join(', ');
+        const goals = asArray(dx.goals || dx.noc || dx.outcomes);
+        const inter = asArray(dx.interventions || dx.nic);
+        const evals = asArray(dx.evaluation || dx.evaluations || dx.criteria);
+        const notes = asArray(dx.notes);
+
+        const txtPlan = composePlanText({title,level,related,aeb,goals,inter,evals,notes});
+
+        card.innerHTML = `
+          <div class="head">
+            <div>
+              <div style="font-weight:700">${title} <span class="tag">${level}</span></div>
+              ${related?`<div class="pill" style="display:inline-block;margin-top:6px">Related: ${escapeHtml(related)}</div>`:''}
+              ${aeb?`<div class="pill" style="display:inline-block;margin-top:6px">AEB: ${escapeHtml(aeb)}</div>`:''}
+            </div>
+            <button class="copy">📋 نسخ الخطة</button>
+          </div>
+          ${goals.length?`<div><strong>NOC:</strong><ul>${goals.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}
+          ${inter.length?`<div><strong>NIC:</strong><ul>${inter.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}
+          ${evals.length?`<div><strong>Evaluation:</strong><ul>${evals.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}
+          ${notes.length?`<div><strong>ملاحظات:</strong><ul>${notes.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`:''}
+        `;
+        card.querySelector('.copy').onclick = async ()=>{
+          try{ await navigator.clipboard.writeText(txtPlan); alert('تم النسخ ✅'); }
+          catch{ const blob=new Blob([txtPlan],{type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='NursingPlan.txt'; a.click(); URL.revokeObjectURL(a.href); }
+        };
+        host.appendChild(card);
+      });
+    }
+
+    function renderAll(j){
+      cards.innerHTML=''; nursingPanel.innerHTML='';
+
+      // في الصفحة الموجّهة لا نحتاج لكافة تفاصيل vitals/BMI
+      addCard('التشخيص الأرجح', `<strong>${escapeHtml(j?.most_probable?.name||'-')}</strong><br><small>${escapeHtml(j?.most_probable?.why||'')}</small>`);
+
+      const diffs=(j?.differentials||[]).map(d=>`<div class="badge ${escapeHtml(d.likelihood||'')}">${escapeHtml(d.likelihood||'')}</div> <strong>${escapeHtml(d.name||'')}</strong> — ${escapeHtml(d.why||'')}`).join('<br>');
+      addCard('الاحتمالات', diffs||'-');
+
+      const ints=(j?.nursing_interventions||[]).map(a=>`<div class="badge">${escapeHtml(a.priority||'')}</div> <strong>${escapeHtml(a.action||'')}</strong> — ${escapeHtml(a.rationale||'')}`).join('<br>');
+      addCard('التدخلات التمريضية', ints||'-');
+
+      addListCard('أعلام الخطر', j?.safety_flags);
+      addListCard('بيانات ناقصة', j?.missing_critical_data);
+
+      renderNursingPlan(j);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+  </script>
+</body>
+</html>
